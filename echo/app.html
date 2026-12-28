@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo Studio · Radar motion lab</title>
+<!-- /*LICENSE*/ -->
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--txt:#f4f6fa;--dim:#9cabbc;--line:#2c3c4c;--a:#67efda;--o:#ffad76;--p:#111d29}
+body{margin:0;background:#09121c;color:var(--txt);font:14px 'Segoe UI',sans-serif}
+button,select{cursor:pointer;font:inherit;font-weight:500;color:inherit;border-radius:7px;padding:8px 12px;background:#192735;border:1px solid var(--line)}
+button:hover,select:hover{background:#23394a;border-color:var(--dim)}
+button[aria-pressed=true]{background:#17423f;border-color:#2d716d;color:var(--a)}
+header,.row,.controls,.title,.badges,.legend{display:flex;align-items:center;gap:10px}
+header{padding:14px 2.1%;border-bottom:1px solid var(--line);gap:14px;flex-wrap:wrap}
+header svg{width:32px;height:32px}
+h1,h2,p{margin:0}
+h1{font-size:22px;letter-spacing:-.9px;font-weight:680}
+h1 span{color:var(--a);font-weight:400}
+.fill{flex:1}
+.tag,small,.pill,.kicker{font:600 10.5px 'Segoe UI';letter-spacing:1.45px;text-transform:uppercase;color:var(--dim)}
+.tag{border-radius:4px;background:#382c26;color:#ffbe8a;padding:5px 9px}
+main{width:96%;margin:15px auto 0;max-width:2060px}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--p);border:1px solid #253747;border-radius:14px;overflow:hidden;min-width:0}
+.title{height:48px;padding:0 16px;gap:9px}
+.title b{font-size:15px;font-weight:600}
+.title .num{color:var(--a);font:13px Consolas}
+.title button,.title select{font-size:12px;padding:5px 8px}
+.stage{height:clamp(345px,46vh,780px);position:relative;overflow:hidden;isolation:isolate}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.badges{position:absolute;top:14px;left:14px;gap:6px;pointer-events:none}
+.pill{background:#081624c9;color:#f8fafc;border-radius:6px;padding:7px 10px;backdrop-filter:blur(7px)}
+.pill i{display:inline-block;width:7px;height:7px;background:var(--o);margin-right:7px;border-radius:50%}
+#aiStage i{background:var(--a)}
+#alert{position:absolute;top:13px;right:13px;background:#173335cc;color:var(--a);border:1px solid #306764;padding:6px 11px;border-radius:6px;font-size:12px;font-weight:600}
+#alert.hot{background:#652b31;color:#ffcbc0;border-color:#ed7378}
+#readout{position:absolute;bottom:14px;left:16px;right:16px;padding:12px 14px;background:#091923dd;border:1px solid #335160;border-radius:10px;pointer-events:none}
+#readout .row{gap:15px}#label{font-size:21px;letter-spacing:-.3px}#score{font:18px Consolas;color:var(--a)}
+#bar{height:4px;background:#304050;border-radius:5px;margin-top:8px}
+#bar div{background:var(--a);height:100%;border-radius:5px}
+#alt{font-size:11px;color:#b1c8d6}
+#script{position:absolute;bottom:15px;left:15px;font-size:14px;letter-spacing:.1px;text-transform:none}
+.legend{padding:0 15px;height:35px;color:var(--dim);font-size:12px}
+.controls{padding:12px 0;gap:12px}
+#play{width:90px;background:var(--a);color:#072827;font-weight:700}
+#slider{position:relative;flex:1;height:37px;min-width:95px}
+#track,#seek{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#seek{opacity:0;cursor:pointer}
+#time{font:13px Consolas;color:#cddfe8}
+.tele{display:grid;grid-template-columns:1.23fr 1fr 1fr .97fr}
+.tele>section{padding:13px 17px 9px;border-left:1px solid var(--line);min-width:0}
+.tele>section:first-child{border-left:none}
+h2{font-size:14px;letter-spacing:.1px;font-weight:600}
+.tele canvas{width:100%;height:142px;display:block;margin-top:5px}
+.tele .value{color:var(--a);font:12px Consolas}
+dl{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:7px 5px}
+dt{color:#aebed0;font-size:12px}
+dd{margin:0;font:13px Consolas}
+footer{font-size:12px;line-height:1.6;color:var(--dim);padding:12px 1px 16px}
+dialog{width:min(610px,93%);max-height:90vh;color:var(--txt);background:var(--p);border:1px solid #35646b;padding:23px;border-radius:15px}
+dialog::backdrop{background:#0009}
+dialog p{margin:15px 0;color:#d6e0eb;line-height:1.55}
+dialog h2{font-size:22px}
+#fault{color:#ffaf93}
+:fullscreen{border:none;border-radius:0;background:#09121c}
+:fullscreen .stage{height:calc(100vh - 84px)}
+:fullscreen #readout{max-width:450px}
+@media(max-width:1050px){.tele{grid-template-columns:1fr 1fr}.title{padding:0 9px}.title b{font-size:13px}.controls{flex-wrap:wrap}.legend{font-size:11px}.extra{display:none}}
+@media(max-width:770px){.stages{grid-template-columns:1fr}.stage{height:360px}.tele{grid-template-columns:1fr}.controls{gap:6px}header{gap:6px}#slider{order:7;flex-basis:100%}.title{gap:6px}#readout{bottom:8px}.tele>section{border-top:1px solid var(--line)}.legend{padding:0 9px}button,select{font-size:12px;padding:7px}.tag{font-size:9px}.controls{position:sticky;bottom:0;z-index:2;background:#09121c}.title small{display:none}}
+#loops{font:13px Consolas;padding:1px 6px}
+@media(max-width:540px){header .fill{display:none}header{padding:9px 12px}#case{margin-left:auto}#alt{display:none}.legend{font-size:10px}.title b{font-size:12px}#model{max-width:129px}.title .num{display:none}.stage{height:333px}}
+</style></head>
+<body>
+<header><svg viewBox="0 0 32 32" fill="none" stroke="#67efda" stroke-width="2.6" stroke-linecap="round"><path d="M3 14v4M9 9v14M15 3v26M21 8v16M27 12v8"/></svg><h1>Echo <span>Studio</span></h1><span class="tag">Synthetic radar</span><div class="fill"></div><small class="extra">Motion</small><select id="case" aria-label="Select motion"></select><button id="methods">Study notes</button><button id="record">● Record video</button></header>
+<main>
+<div id="fault"></div>
+<div class="stages">
+<article class="panel" id="source"><div class="title"><span class="num">01</span><b>Simulated room</b><div class="fill"></div><button id="waves" aria-pressed="true">Wave path</button><button id="leftBig" aria-label="Expand simulated room">⛶</button></div>
+<div class="stage" id="scene"><canvas id="left"></canvas><div class="badges"><span class="pill"><i></i>Scripted motion</span></div><span id="script" class="pill"></span></div>
+<div class="legend">Drag to orbit · Shift + drag to pan · Scroll to zoom<div class="fill"></div><span id="seed"></span></div></article>
+<article class="panel" id="estimate"><div class="title"><span class="num">02</span><b>AI reconstruction</b><div class="fill"></div><select aria-label="Model" id="model"><option value="full">Full radar + GRU</option><option value="horizontal">No elevation + GRU</option><option value="frame">Single frame</option></select><button id="rightBig" aria-label="Expand AI view">⛶</button></div>
+<div class="stage" id="aiStage"><canvas id="right"></canvas><div class="badges"><span class="pill"><i></i>Radar only</span></div><div id="alert"></div>
+<div id="readout"><div class="row"><b id="label"></b><span id="score"></span><div class="fill"></div><span id="alt"></span></div><div id="bar"><div></div></div></div></div>
+<div class="legend"><span id="err"></span><div class="fill"></div><span id="support"></span></div></article>
+</div>
+<div class="controls"><button id="play">▶ Play</button><button id="home" title="Replay from start">↺</button>
+<div id="slider"><canvas id="track"></canvas><input id="seek" type="range" min="0" max="111" step="0.05" value="0" aria-label="Frame"></div>
+<span id="time"></span><select id="speed" aria-label="Speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option></select>
+<select id="camera" aria-label="Camera"><option>Portrait</option><option>Wide room</option><option>Side view</option><option>Overhead</option><option>Cinematic</option></select><button id="points" aria-pressed="false">Points</button><button id="joints" aria-pressed="false">Error map</button><button id="reset">Reset view</button></div>
+<div class="panel tele">
+<section><div class="row"><h2>Wave travel</h2><div class="fill"></div><span id="delay" class="value"></span></div><canvas id="path"></canvas></section>
+<section><div class="row"><h2>Range profile</h2><div class="fill"></div><span class="value" id="peak"></span></div><canvas id="profile"></canvas></section>
+<section><div class="row"><h2>Range–Doppler</h2><div class="fill"></div><span class="value" id="vr"></span></div><canvas id="rd"></canvas></section>
+<section><div class="row"><h2>Radar settings</h2><div class="fill"></div><span id="configNote" class="value">Study setting</span></div><dl><dt>Start frequency</dt><dd>60.75 GHz</dd><dt>Sweep slope</dt><dd>54.71 MHz/µs</dd><dt>Sampling</dt><dd>96 @ 2.95 MS/s</dd><dt>Coherent loops</dt><dd><select id="loops" aria-label="Coherent loops"><option>48</option><option>24</option></select></dd><dt>Virtual array</dt><dd>4 × 3</dd><dt>Frame period</dt><dd>55 ms</dd><dt>Frame</dt><dd id="frame"></dd></dl></section>
+</div>
+<footer>Offline simulation · Each frame uses synthetic complex echoes. The room and character styling are illustrative. The AI estimates 17 joints. Scores are uncalibrated. No real radar or clinical validation.</footer>
+</main>
+<dialog id="notes"><div class="row"><h2>Reading the experiment</h2><div class="fill"></div><button id="close">Close</button></div>
+<p>The left actor is driven by scripted joints. Thirty-three moving scatterers produce complex returns at twelve ideal virtual antennas. Two Fourier transforms locate range and radial speed. Phase differences estimate direction. Only detected peaks reach the neural network.</p>
+<p>Switch between the full network and the matched network without elevation. Across 70 held synthetic scenes and three seeds, including elevation reduced mean joint error from 18.79 to 15.48 cm. Activity macro-F1 moved from 0.842 to 0.791. The single-frame model averaged 20.58 cm.</p>
+<p>The avatar interpolates between predicted frames for viewing. Error scores use raw frame positions. Error map compares to synthetic truth after prediction, from teal at zero to red at 40 cm. Points show the full receiver output. The white line on the timeline is playback. Red marks an alarm.</p>
+<p>Two successive top-class fall scores of at least 60% trigger one alert per clip. The held panel has only ten falls, with shared script families. Two separate stress replays were chosen to illustrate failure. At 48 loops, Fast sit triggers a false alert and Stress · Fall is missed without elevation. Use this for research and visualization only.</p>
+<p>Select 24 loops to replay only the first half of each 48-loop signal capture, with zero padding to the same display grid. This exploratory preset reduces Doppler resolution. It uses the same trained models. The wave path follows the scripted chest at 60 milliseconds per nanosecond. The profile and heatmap are relative to each frame’s peak. The room adds no measured reflections. The avatar’s clothes and face are designed, with no identity inferred.</p></dialog>
+<script>window.onerror=(m,u,l)=>document.getElementById('fault').textContent=m+' at '+l;window.onunhandledrejection=e=>document.getElementById('fault').textContent=String(e.reason)</script>
+<script id="data" type="application/json">/*CLIPS*/</script>
+<script type="module">/*STUDIO*/</script></body></html>

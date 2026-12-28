@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.env*
+scratch/echo/*.npz
+!scratch/echo/dev.npz
+scratch/echo/showcase.json
+*.log
+*.webm
+*.mp4
+*.pdf
